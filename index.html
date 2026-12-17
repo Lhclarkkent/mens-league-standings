@@ -470,6 +470,42 @@
 .lu-slot i{display:block;font-style:normal;font-size:0.7rem;color:var(--text-muted)}
 .lu-empty{font-size:0.82rem;color:var(--text-muted);padding:0.4rem 0}
 </style>
+<style id="live-css">
+.lv-bar{display:flex;align-items:center;justify-content:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:1rem}
+.lv-status{color:var(--text-muted);font-size:0.82rem;text-align:center}
+.lv-refresh{border:1px solid var(--border);background:var(--bg-card);color:var(--tan-accent);font-size:0.8rem;font-weight:700;padding:0.4rem 0.9rem;border-radius:999px;cursor:pointer}
+.lv-refresh:hover{background:var(--bg-card-hover)}
+.lv-div{margin-bottom:1.5rem}
+.lv-grid{display:grid;grid-template-columns:1fr;gap:0.75rem}
+@media(min-width:900px){.lv-grid{grid-template-columns:1fr 1fr}}
+.lv-card{background:rgba(0,0,0,0.25);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.7rem}
+.lv-head{cursor:pointer}
+.lv-team{display:flex;justify-content:space-between;align-items:center;border-left:3px solid rgba(255,255,255,0.12);padding:0.32rem 0 0.32rem 0.55rem;border-radius:2px}
+.lv-team.lead{border-left-color:var(--tan-accent);background:rgba(232,182,76,0.06)}
+.lv-tname{line-height:1.35;font-size:0.9rem;color:var(--text-muted);min-width:0}
+.lv-team.lead .lv-tname{font-weight:800;color:var(--text-main)}
+.lv-tsub{display:block;font-size:0.7rem;font-weight:400;color:var(--text-muted)}
+.lv-score{font-size:1.05rem;color:var(--text-muted);white-space:nowrap;text-align:right}
+.lv-team.lead .lv-score{color:var(--tan-accent);font-weight:800}
+.lv-proj{display:block;font-size:0.66rem;font-weight:400;color:var(--text-muted)}
+.lv-hint{font-size:0.68rem;color:var(--text-muted);text-align:center;margin-top:0.35rem;letter-spacing:0.04em}
+.lv-detail{display:none;margin-top:0.6rem;padding-top:0.6rem;border-top:1px dashed var(--border)}
+.lv-card.open .lv-detail{display:block}
+.lv-rosters{display:grid;grid-template-columns:1fr;gap:0.9rem}
+@media(min-width:640px){.lv-rosters.two{grid-template-columns:1fr 1fr}}
+.lv-rteam{font-family:'Oswald',sans-serif;font-size:0.85rem;letter-spacing:0.5px;color:var(--tan-accent);text-transform:uppercase;margin-bottom:0.4rem}
+.lv-row{display:flex;align-items:baseline;gap:0.5rem;padding:0.22rem 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:0.82rem}
+.lv-slot{flex:0 0 2.6rem;font-size:0.64rem;font-weight:800;letter-spacing:0.06em;color:var(--text-muted)}
+.lv-pname{flex:1;min-width:0;color:var(--text-main)}
+.lv-pmeta{display:block;font-size:0.68rem;color:var(--text-muted)}
+.lv-pts{flex:0 0 auto;font-weight:800;color:var(--text-main);min-width:2.6rem;text-align:right}
+.lv-pproj{flex:0 0 auto;font-size:0.7rem;color:var(--text-muted);min-width:3.2rem;text-align:right}
+.lv-bench{margin-top:0.55rem}
+.lv-blabel{font-size:0.64rem;font-weight:800;letter-spacing:0.12em;color:var(--text-muted);margin-bottom:0.2rem}
+.lv-row.bench .lv-pname,.lv-row.bench .lv-pts{color:var(--text-muted);font-weight:400}
+.lv-total{display:flex;justify-content:space-between;padding:0.35rem 0 0;font-size:0.85rem;font-weight:800;color:var(--tan-accent)}
+.lv-msg{text-align:center;color:var(--text-muted);padding:1.2rem 0.5rem;font-size:0.9rem}
+</style>
 </head>
 <body>
 
@@ -490,6 +526,7 @@
             <button class="nav-btn" onclick="switchTab('records')">Season Records</button>
             <button class="nav-btn" onclick="switchTab('startsit')">Start/Sit</button>
             <button class="nav-btn" onclick="switchTab('injuries')">Injuries</button>
+            <button class="nav-btn" onclick="switchTab('live')">Live Scoring</button>
         </div>
     </header>
 
@@ -1284,6 +1321,17 @@
         </div>
     </main>
 
+    <main id="view-live">
+        <div class="trophy-section-title" id="live-title">Live Scoring</div>
+        <div class="lv-bar">
+            <span class="lv-status" id="live-status">Tap a matchup to see both rosters.</span>
+            <button class="lv-refresh" id="live-refresh" type="button">Refresh</button>
+        </div>
+        <div id="live-content">
+            <div class="lv-msg">Loading live scores from ESPN&hellip;</div>
+        </div>
+    </main>
+
     <!-- LEAGUE HUBS VIEW -->
     <main id="view-hubs">
         <div class="view-toggle-bar">
@@ -1634,6 +1682,274 @@
         dtr.className = 'lu-detail';
         dtr.innerHTML = '<td colspan="' + ncols + '">' + inner + '</td>';
         tr.after(dtr);
+    });
+})();
+</script>
+<script id="live-js">
+(function() {
+    var LEAGUES = [
+        {id: 765952010, division: 'Faith Fighters'},
+        {id: 115119444, division: 'Apostles'},
+        {id: 929898854, division: 'Patriarchs'}
+    ];
+    var SEASON = 2026;
+    var API = 'https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/' +
+        SEASON + '/segments/0/leagues/';
+    var SLOT = {0:'QB',1:'QB',2:'RB',3:'FLEX',4:'WR',5:'FLEX',6:'TE',7:'OP',
+        16:'D/ST',17:'K',20:'BE',21:'IR',23:'FLEX'};
+    var SLOT_ORDER = {0:0,2:1,4:2,6:3,23:4,3:4,5:4,7:5,16:6,17:7,20:8,21:9};
+    var POS = {1:'QB',2:'RB',3:'WR',4:'TE',5:'K',16:'D/ST'};
+    var PRO = {0:'FA',1:'ATL',2:'BUF',3:'CHI',4:'CIN',5:'CLE',6:'DAL',7:'DEN',
+        8:'DET',9:'GB',10:'TEN',11:'IND',12:'KC',13:'LV',14:'LAR',15:'MIA',
+        16:'MIN',17:'NE',18:'NO',19:'NYG',20:'NYJ',21:'PHI',22:'ARI',23:'PIT',
+        24:'LAC',25:'SF',26:'SEA',27:'TB',28:'WAS',29:'CAR',30:'JAX',33:'BAL',34:'HOU'};
+    var started = false, timer = null, lastGood = null, week = null;
+    var openKeys = {};
+
+    function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function fmt(n){ return (Math.round(n * 10) / 10).toFixed(1); }
+
+    function fetchJSON(url, filter) {
+        var opts = {};
+        if (filter) opts.headers = {'x-fantasy-filter': JSON.stringify(filter)};
+        return fetch(url, opts).then(function(r){
+            if (!r.ok) throw new Error('ESPN ' + r.status);
+            return r.json();
+        });
+    }
+
+    function playerPoints(player, wk, sourceId) {
+        var stats = player.stats || [];
+        for (var i = 0; i < stats.length; i++) {
+            var s = stats[i];
+            if (s.scoringPeriodId === wk && s.statSourceId === sourceId &&
+                s.statSplitTypeId === 1) return s.appliedTotal || 0;
+        }
+        return null;
+    }
+
+    function buildTeam(team, rosterEntries, wk, owners) {
+        var starters = [], bench = [], total = 0, proj = 0;
+        (rosterEntries || []).forEach(function(e) {
+            var p = e.playerPoolEntry && e.playerPoolEntry.player;
+            if (!p) return;
+            var pts = playerPoints(p, wk, 0);
+            var pr = playerPoints(p, wk, 1);
+            var row = {
+                slot: SLOT[e.lineupSlotId] || 'BE',
+                slotId: e.lineupSlotId,
+                name: p.fullName || '',
+                pos: POS[p.defaultPositionId] || '',
+                pro: PRO[p.proTeamId] || '',
+                injury: (p.injuryStatus && p.injuryStatus !== 'ACTIVE')
+                    ? p.injuryStatus.replace(/_/g, ' ') : '',
+                pts: pts == null ? 0 : pts,
+                proj: pr
+            };
+            if (e.lineupSlotId === 20 || e.lineupSlotId === 21) {
+                bench.push(row);
+            } else {
+                starters.push(row);
+                total += row.pts;
+                if (pr != null) proj += pr;
+            }
+        });
+        var bySlot = function(a, b){
+            return (SLOT_ORDER[a.slotId] == null ? 9 : SLOT_ORDER[a.slotId]) -
+                   (SLOT_ORDER[b.slotId] == null ? 9 : SLOT_ORDER[b.slotId]);
+        };
+        starters.sort(bySlot); bench.sort(bySlot);
+        var rec = (team.record && team.record.overall) || {};
+        var recStr = (rec.wins || 0) + '-' + (rec.losses || 0) +
+            (rec.ties ? '-' + rec.ties : '');
+        var owner = '';
+        (team.owners || []).forEach(function(id){
+            if (!owner && owners[id]) owner = owners[id];
+        });
+        return {id: team.id, name: (team.name || '').trim(), record: recStr,
+            owner: owner, starters: starters, bench: bench,
+            total: total, proj: proj};
+    }
+
+    function loadLeague(lg, wk) {
+        var filter = {schedule: {filterMatchupPeriodIds: {value: [wk]}}};
+        return Promise.all([
+            fetchJSON(API + lg.id + '?view=mTeam&view=mMatchupScore', filter),
+            fetchJSON(API + lg.id + '?view=mRoster&scoringPeriodId=' + wk)
+        ]).then(function(res) {
+            var meta = res[0], roster = res[1];
+            var owners = {};
+            (meta.members || []).forEach(function(m){
+                owners[m.id] = ((m.firstName || '') + ' ' + (m.lastName || '')).trim() ||
+                    m.displayName || '';
+            });
+            var rosters = {};
+            (roster.teams || []).forEach(function(t){
+                rosters[t.id] = t.roster && t.roster.entries;
+            });
+            var teams = {};
+            (meta.teams || []).forEach(function(t){
+                teams[t.id] = buildTeam(t, rosters[t.id], wk, owners);
+            });
+            var matchups = [], seen = {};
+            (meta.schedule || []).forEach(function(m){
+                if (m.matchupPeriodId !== wk) return;
+                var home = m.home && teams[m.home.teamId];
+                var away = m.away && teams[m.away.teamId];
+                if (home && away) {
+                    matchups.push([away, home]);
+                    seen[away.id] = seen[home.id] = true;
+                }
+            });
+            var singles = Object.keys(teams).map(function(id){ return teams[id]; })
+                .filter(function(t){ return !seen[t.id]; })
+                .sort(function(a, b){ return b.total - a.total; });
+            return {division: lg.division, matchups: matchups, singles: singles};
+        });
+    }
+
+    function playerRow(r, bench) {
+        var meta = [r.pos, r.pro].filter(Boolean).join(' \u00b7 ');
+        if (r.injury) meta += (meta ? ' \u00b7 ' : '') + r.injury;
+        return '<div class="lv-row' + (bench ? ' bench' : '') + '">' +
+            '<span class="lv-slot">' + esc(r.slot) + '</span>' +
+            '<span class="lv-pname">' + esc(r.name) +
+            '<span class="lv-pmeta">' + esc(meta) + '</span></span>' +
+            '<span class="lv-pproj">' + (r.proj == null ? '' : 'proj ' + fmt(r.proj)) + '</span>' +
+            '<span class="lv-pts">' + fmt(r.pts) + '</span></div>';
+    }
+
+    function rosterHtml(t) {
+        var h = '<div><div class="lv-rteam">' + esc(t.name) + '</div>';
+        h += t.starters.map(function(r){ return playerRow(r, false); }).join('');
+        h += '<div class="lv-total"><span>Starters total</span><span>' + fmt(t.total) + '</span></div>';
+        if (t.bench.length) {
+            h += '<div class="lv-bench"><div class="lv-blabel">BENCH</div>' +
+                t.bench.map(function(r){ return playerRow(r, true); }).join('') + '</div>';
+        }
+        return h + '</div>';
+    }
+
+    function teamHead(t, lead) {
+        var sub = [t.record, t.owner].filter(Boolean).join(' \u00b7 ');
+        return '<div class="lv-team' + (lead ? ' lead' : '') + '">' +
+            '<span class="lv-tname">' + esc(t.name) +
+            '<span class="lv-tsub">' + esc(sub) + '</span></span>' +
+            '<span class="lv-score">' + fmt(t.total) +
+            '<span class="lv-proj">proj ' + fmt(t.proj) + '</span></span></div>';
+    }
+
+    function cardHtml(key, pair) {
+        var open = openKeys[key] ? ' open' : '';
+        var head, detail;
+        if (pair.length === 2) {
+            var a = pair[0], b = pair[1];
+            head = teamHead(a, a.total > b.total) + teamHead(b, b.total > a.total);
+            detail = '<div class="lv-rosters two">' + rosterHtml(a) + rosterHtml(b) + '</div>';
+        } else {
+            head = teamHead(pair[0], false);
+            detail = '<div class="lv-rosters">' + rosterHtml(pair[0]) + '</div>';
+        }
+        return '<div class="lv-card' + open + '" data-key="' + esc(key) + '">' +
+            '<div class="lv-head">' + head +
+            '<div class="lv-hint">' + (open ? 'Tap to close rosters' : 'Tap for rosters') + '</div></div>' +
+            '<div class="lv-detail">' + detail + '</div></div>';
+    }
+
+    function render(divisions, wk) {
+        var host = document.getElementById('live-content');
+        if (!host) return;
+        var h = '';
+        divisions.forEach(function(d) {
+            h += '<div class="lv-div"><div class="trophy-section-title">' +
+                esc(d.division) + '</div><div class="lv-grid">';
+            d.matchups.forEach(function(pair, i){
+                h += cardHtml(d.division + '-m' + i, pair);
+            });
+            d.singles.forEach(function(t, i){
+                h += cardHtml(d.division + '-s' + i, [t]);
+            });
+            h += '</div></div>';
+        });
+        host.innerHTML = h;
+        var title = document.getElementById('live-title');
+        if (title) title.textContent = 'Week ' + wk + ' Live Scoring';
+    }
+
+    function setStatus(text) {
+        var el = document.getElementById('live-status');
+        if (el) el.textContent = text;
+    }
+
+    function refresh() {
+        // Week comes from ESPN: the latest current matchup period across the
+        // three divisions (their internal schedules differ), capped at 17.
+        var probe = week ? Promise.resolve(week) :
+            Promise.all(LEAGUES.map(function(lg){
+                return fetchJSON(API + lg.id + '?view=mTeam');
+            })).then(function(res) {
+                var wk = 1;
+                res.forEach(function(d){
+                    var cur = d.status && d.status.currentMatchupPeriod;
+                    if (cur && cur > wk) wk = cur;
+                });
+                return Math.min(wk, 17);
+            });
+        return probe.then(function(wk) {
+            week = wk;
+            return Promise.all(LEAGUES.map(function(lg){ return loadLeague(lg, wk); }))
+                .then(function(divisions) {
+                    lastGood = divisions;
+                    render(divisions, wk);
+                    setStatus('Updated ' + new Date().toLocaleTimeString([], {
+                        hour: 'numeric', minute: '2-digit', second: '2-digit'}) +
+                        ' \u00b7 refreshes every minute while this tab is open');
+                });
+        }).catch(function() {
+            if (lastGood) {
+                setStatus('Could not refresh just now \u2014 showing the last good scores. ' +
+                    'Will keep trying every minute.');
+            } else {
+                var host = document.getElementById('live-content');
+                if (host) host.innerHTML = '<div class="lv-msg">Live scores could not be ' +
+                    'loaded right now. Check your connection and tap Refresh.</div>';
+                setStatus('');
+            }
+        });
+    }
+
+    function start() {
+        if (started) return;
+        started = true;
+        refresh();
+        timer = setInterval(function() {
+            var view = document.getElementById('view-live');
+            if (view && view.classList.contains('active-view') && !document.hidden) {
+                refresh();
+            }
+        }, 60000);
+    }
+
+    document.addEventListener('click', function(e) {
+        var btn = e.target.closest('button');
+        if (btn && btn.getAttribute('onclick') &&
+            btn.getAttribute('onclick').indexOf("switchTab('live')") !== -1) {
+            start();
+        }
+        if (e.target.id === 'live-refresh') { refresh(); return; }
+        var head = e.target.closest('.lv-head');
+        if (head) {
+            var card = head.closest('.lv-card');
+            if (card) {
+                var key = card.getAttribute('data-key');
+                openKeys[key] = !openKeys[key];
+                card.classList.toggle('open', !!openKeys[key]);
+                var hint = card.querySelector('.lv-hint');
+                if (hint) hint.textContent = openKeys[key]
+                    ? 'Tap to close rosters' : 'Tap for rosters';
+            }
+        }
     });
 })();
 </script>
