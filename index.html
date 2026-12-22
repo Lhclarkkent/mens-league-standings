@@ -505,6 +505,8 @@
 .lv-row.bench .lv-pname,.lv-row.bench .lv-pts{color:var(--text-muted);font-weight:400}
 .lv-total{display:flex;justify-content:space-between;padding:0.35rem 0 0;font-size:0.85rem;font-weight:800;color:var(--tan-accent)}
 .lv-msg{text-align:center;color:var(--text-muted);padding:1.2rem 0.5rem;font-size:0.9rem}
+.lv-rank{flex:0 0 1.9rem;font-family:'Oswald',sans-serif;font-size:1rem;color:var(--tan-accent);text-align:center}
+.lv-split{display:block;font-size:0.66rem;font-weight:400;color:var(--text-muted)}
 </style>
 </head>
 <body>
@@ -1318,7 +1320,7 @@
     <main id="view-live">
         <div class="trophy-section-title" id="live-title">Live Scoring</div>
         <div class="lv-bar">
-            <span class="lv-status" id="live-status">Tap a matchup to see both rosters.</span>
+            <span class="lv-status" id="live-status">Tap a team to see its roster.</span>
             <button class="lv-refresh" id="live-refresh" type="button">Refresh</button>
         </div>
         <div id="live-content">
@@ -1699,6 +1701,10 @@
         24:'LAC',25:'SF',26:'SEA',27:'TB',28:'WAS',29:'CAR',30:'JAX',33:'BAL',34:'HOU'};
     var started = false, timer = null, lastGood = null, week = null;
     var openKeys = {};
+    // Frozen postseason field, injected by build_recap.py from
+    // out/playoffs.json. Weeks 16-17 Live Scoring ranks these teams by
+    // live total points — ESPN bracket matchups are not our format.
+    var FIELD = {"playoffs": [{"team": "Love Thy Nabers", "owner": "Sam Childers", "division": "Apostles", "seed": 1, "record": "12-3", "points_for": 2256.0}, {"team": "Dart Vader", "owner": "David Fletcher", "division": "Patriarchs", "seed": 3, "record": "9-6", "points_for": 2128.0}, {"team": "Mike's Magnificent Team", "owner": "Mike Dodd", "division": "Patriarchs", "seed": 1, "record": "10-5", "points_for": 2109.0}, {"team": "Cowbout Dem Howboys", "owner": "Drew Wilkins", "division": "Patriarchs", "seed": 4, "record": "9-6", "points_for": 2081.5}, {"team": "Ben There, Won That", "owner": "Ben A", "division": "Apostles", "seed": 4, "record": "8-7", "points_for": 2080.0}, {"team": "Gibbs me that Trophy!", "owner": "Kyle Avripas", "division": "Apostles", "seed": 2, "record": "10-5", "points_for": 2072.0}, {"team": "The Promised Loveland", "owner": "Troy Graham", "division": "Apostles", "seed": 3, "record": "9-6", "points_for": 1894.5}, {"team": "McMahon's Headband", "owner": "James Bates", "division": "Faith Fighters", "seed": 1, "record": "12-3", "points_for": 1873.0}, {"team": "Turned Up Tunics", "owner": "Michael Carruthers", "division": "Faith Fighters", "seed": 4, "record": "9-6", "points_for": 1802.5}, {"team": "Armor Bearers", "owner": "Richard Graham", "division": "Patriarchs", "seed": 2, "record": "10-5", "points_for": 1793.0}, {"team": "Cody's Cool Team", "owner": "Cody Brashear", "division": "Faith Fighters", "seed": 2, "record": "10-5", "points_for": 1787.5}, {"team": "Maye the Force Be with You", "owner": "Calen McGinty", "division": "Faith Fighters", "seed": 3, "record": "10-5", "points_for": 1741.0}], "runoff": [{"team": "Watt's the Score", "owner": "Ryker Graven", "division": "Patriarchs", "seed": 6, "record": "8-7", "points_for": 2077.5}, {"team": "Taylor Park Boys", "owner": "Josh Graven", "division": "Patriarchs", "seed": 5, "record": "9-6", "points_for": 2010.0}, {"team": "Bohemian Nixsody", "owner": "Chris Burke", "division": "Patriarchs", "seed": 7, "record": "8-7", "points_for": 1953.5}, {"team": "Aaron's Astounding Team", "owner": "Aaron Howell", "division": "Apostles", "seed": 5, "record": "8-7", "points_for": 1933.0}, {"team": "Blitzburg", "owner": "Will Tetley", "division": "Patriarchs", "seed": 8, "record": "8-7", "points_for": 1929.0}, {"team": "Sons of Thunder", "owner": "Jim Childers & Dennis Kellerman", "division": "Apostles", "seed": 10, "record": "5-10", "points_for": 1891.0}, {"team": "Divine Interception", "owner": "Ezekiel Sanderson", "division": "Apostles", "seed": 6, "record": "8-7", "points_for": 1825.0}, {"team": "I got nothin", "owner": "Jonah Atkins", "division": "Apostles", "seed": 9, "record": "6-9", "points_for": 1782.5}, {"team": "The Dart Knight", "owner": "Morgan Jones", "division": "Faith Fighters", "seed": 5, "record": "9-6", "points_for": 1750.0}, {"team": "Bearly Average", "owner": "Thomas Flesch", "division": "Faith Fighters", "seed": 10, "record": "5-10", "points_for": 1701.5}, {"team": "Jesus Wept (at this team)", "owner": "Matt Gorzalski", "division": "Faith Fighters", "seed": 11, "record": "5-10", "points_for": 1696.5}, {"team": "Braxton's Beastly Team", "owner": "Braxton Dann", "division": "Patriarchs", "seed": 10, "record": "5-10", "points_for": 1693.5}, {"team": "Wyatt's Warriors", "owner": "Wyatt Beasley", "division": "Patriarchs", "seed": 9, "record": "6-9", "points_for": 1685.5}, {"team": "The Batch Squad", "owner": "Jon Batchelor", "division": "Apostles", "seed": 8, "record": "7-8", "points_for": 1683.5}, {"team": "Tatooine Tuskens", "owner": "Jaden Robertson", "division": "Apostles", "seed": 11, "record": "5-10", "points_for": 1668.0}, {"team": "Henk's Team", "owner": "Brandok Henk", "division": "Patriarchs", "seed": 11, "record": "4-11", "points_for": 1661.0}, {"team": "Camfan1", "owner": "josh yates", "division": "Apostles", "seed": 7, "record": "8-7", "points_for": 1640.0}, {"team": "Drake's Daring Team", "owner": "Drake DeVore", "division": "Faith Fighters", "seed": 7, "record": "6-9", "points_for": 1591.0}, {"team": "Gavin's Great Team", "owner": "Gavin DeVore", "division": "Faith Fighters", "seed": 6, "record": "8-7", "points_for": 1515.5}, {"team": "Play for Keeps", "owner": "Nick Martin", "division": "Faith Fighters", "seed": 8, "record": "6-9", "points_for": 1497.5}, {"team": "David's Dangerous Team", "owner": "David Dwight", "division": "Patriarchs", "seed": 12, "record": "4-11", "points_for": 1429.5}, {"team": "Cohen's Team", "owner": "Cohen Raby", "division": "Faith Fighters", "seed": 9, "record": "6-9", "points_for": 1361.0}, {"team": "Parker's Generational Run", "owner": "Parker Robbins", "division": "Apostles", "seed": 12, "record": "4-11", "points_for": 1334.0}, {"team": "Joes Team", "owner": "Joseph Raby", "division": "Faith Fighters", "seed": 12, "record": "4-11", "points_for": 1296.5}]};
 
     function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
         return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -1871,6 +1877,101 @@
         if (title) title.textContent = 'Week ' + wk + ' Live Scoring';
     }
 
+    function loadPlayoffs(wk) {
+        // Rosters for both playoff weeks: Week 16 actuals stay in the
+        // total while Week 17 plays. Current-week roster is the one
+        // shown on tap.
+        return Promise.all(LEAGUES.map(function(lg) {
+            return Promise.all([
+                fetchJSON(API + lg.id + '?view=mTeam'),
+                fetchJSON(API + lg.id + '?view=mRoster&scoringPeriodId=16'),
+                fetchJSON(API + lg.id + '?view=mRoster&scoringPeriodId=17')
+            ]).then(function(res) {
+                var owners = {};
+                (res[0].members || []).forEach(function(m){
+                    owners[m.id] = ((m.firstName || '') + ' ' +
+                        (m.lastName || '')).trim() || m.displayName || '';
+                });
+                var byWeek = {};
+                [16, 17].forEach(function(w, i) {
+                    var rosters = {};
+                    (res[i + 1].teams || []).forEach(function(t){
+                        rosters[t.id] = t.roster && t.roster.entries;
+                    });
+                    byWeek[w] = {};
+                    (res[0].teams || []).forEach(function(t){
+                        var bt = buildTeam(t, rosters[t.id], w, owners);
+                        byWeek[w][bt.name.replace(/\u2019/g, "'")] = bt;
+                    });
+                });
+                return byWeek;
+            });
+        })).then(function(all) {
+            var merged = {16: {}, 17: {}};
+            all.forEach(function(byWeek) {
+                [16, 17].forEach(function(w) {
+                    Object.keys(byWeek[w]).forEach(function(name) {
+                        merged[w][name] = byWeek[w][name];
+                    });
+                });
+            });
+            function enrich(entry) {
+                var t16 = merged[16][entry.team] || {total: 0, proj: 0};
+                var t17 = merged[17][entry.team] || {total: 0, proj: 0};
+                var cur = wk >= 17 ? t17 : t16;
+                return {entry: entry, w16: t16.total, w17: t17.total,
+                    total: t16.total + t17.total, proj: cur.proj,
+                    roster: cur};
+            }
+            function ranked(entries) {
+                return entries.map(enrich).sort(function(a, b) {
+                    return (b.total - a.total) ||
+                        (b.entry.points_for - a.entry.points_for);
+                });
+            }
+            return {playoffs: ranked(FIELD.playoffs || []),
+                    runoff: ranked(FIELD.runoff || [])};
+        });
+    }
+
+    function playoffCardHtml(key, item, rank) {
+        var e = item.entry;
+        var open = openKeys[key] ? ' open' : '';
+        var sub = [e.division + ' #' + e.seed, e.record, e.owner]
+            .filter(Boolean).join(' \u00b7 ');
+        var head = '<div class="lv-team' + (rank <= 3 ? ' lead' : '') + '">' +
+            '<span class="lv-rank">' + rank + '</span>' +
+            '<span class="lv-tname">' + esc(e.team) +
+            '<span class="lv-tsub">' + esc(sub) + '</span></span>' +
+            '<span class="lv-score">' + fmt(item.total) +
+            '<span class="lv-split">W16 ' + fmt(item.w16) +
+            ' \u00b7 W17 ' + fmt(item.w17) +
+            ' \u00b7 proj ' + fmt(item.proj) + '</span></span></div>';
+        var detail = '<div class="lv-rosters">' + rosterHtml(item.roster) + '</div>';
+        return '<div class="lv-card' + open + '" data-key="' + esc(key) + '">' +
+            '<div class="lv-head">' + head +
+            '<div class="lv-hint">' + (open ? 'Tap to close roster' : 'Tap for roster') +
+            '</div></div><div class="lv-detail">' + detail + '</div></div>';
+    }
+
+    function renderPlayoffs(data, wk) {
+        var host = document.getElementById('live-content');
+        if (!host) return;
+        var h = '';
+        [['Championship Run — 12 Playoff Teams', data.playoffs, 'po'],
+         ['Plunger Runoff — 24 Teams', data.runoff, 'ro']].forEach(function(sec) {
+            h += '<div class="lv-div"><div class="trophy-section-title">' +
+                esc(sec[0]) + '</div><div class="lv-grid">';
+            sec[1].forEach(function(item, i) {
+                h += playoffCardHtml(sec[2] + '-' + item.entry.team, item, i + 1);
+            });
+            h += '</div></div>';
+        });
+        host.innerHTML = h;
+        var title = document.getElementById('live-title');
+        if (title) title.textContent = 'Playoff Live Scoring — Week ' + wk;
+    }
+
     function setStatus(text) {
         var el = document.getElementById('live-status');
         if (el) el.textContent = text;
@@ -1892,6 +1993,15 @@
             });
         return probe.then(function(wk) {
             week = wk;
+            if (wk >= 16 && FIELD && (FIELD.playoffs || []).length) {
+                return loadPlayoffs(wk).then(function(data) {
+                    lastGood = data;
+                    renderPlayoffs(data, wk);
+                    setStatus('Updated ' + new Date().toLocaleTimeString([], {
+                        hour: 'numeric', minute: '2-digit', second: '2-digit'}) +
+                        ' \u00b7 refreshes every minute while this tab is open');
+                });
+            }
             return Promise.all(LEAGUES.map(function(lg){ return loadLeague(lg, wk); }))
                 .then(function(divisions) {
                     lastGood = divisions;
