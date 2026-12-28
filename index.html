@@ -919,6 +919,7 @@
             <div class="toggle-title">Postseason Command Hub</div>
             <div class="toggle-buttons">
                 <span style="font-size: 0.85rem; color: var(--text-muted); align-self: center;">Top 4 Per Division &middot; Total Points, Weeks 16 &amp; 17</span>
+                <span id="playoffs-live-status" style="font-size: 0.85rem; color: var(--tan-accent); align-self: center; font-weight: 700;"></span>
             </div>
         </div>
         <div class="news-container">
@@ -926,7 +927,7 @@
             <div class="news-card">
                 <div class="news-header-row"><span class="news-badge">Championship</span><span class="news-date">WEEKS 16 &amp; 17</span></div>
                 <h2>Championship Run (12 Teams)</h2>
-                <p>The top four teams from each division, decided by combined points across Weeks 16 and 17. No bracket &mdash; every point both weeks counts. Ties break on regular-season Points For. Totals are final each Tuesday; follow along live on the Live Scoring tab.</p>
+                <p>The top four teams from each division, decided by combined points across Weeks 16 and 17. No bracket &mdash; every point both weeks counts. Ties break on regular-season Points For. Standings update live during games and are final each Tuesday.</p>
                 <div class="division-card" style="margin-top: 1.5rem;">
                     <table>
                         <thead><tr>
@@ -937,7 +938,7 @@
                             <th style="text-align:right;">Total</th>
                             <th style="text-align:right;">Season PF</th>
                         </tr></thead>
-                        <tbody>
+                        <tbody id="po-live-body">
 <tr class="top-rank"><td><span class="rank-num">1</span><div style="display:inline-block; line-height:1.2; vertical-align:middle;"><span class="team-name">McMahon&#x27;s Headband</span><br><span style="font-size:0.75rem; color:var(--text-muted);">James Bates</span></div></td><td><span class="news-badge" style="font-size:0.65rem;">Faith Fighters</span></td><td style="text-align:center;" class="record-val">#1 &middot; 12-3</td><td style="text-align:center;">&mdash;</td><td style="text-align:center;">&mdash;</td><td style="text-align:right;" class="pf-val">&mdash;</td><td style="text-align:right; color:var(--text-muted);">1873.0</td></tr>
 <tr class="top-rank"><td><span class="rank-num">2</span><div style="display:inline-block; line-height:1.2; vertical-align:middle;"><span class="team-name">Cody&#x27;s Cool Team</span><br><span style="font-size:0.75rem; color:var(--text-muted);">Cody Brashear</span></div></td><td><span class="news-badge" style="font-size:0.65rem;">Faith Fighters</span></td><td style="text-align:center;" class="record-val">#2 &middot; 10-5</td><td style="text-align:center;">&mdash;</td><td style="text-align:center;">&mdash;</td><td style="text-align:right;" class="pf-val">&mdash;</td><td style="text-align:right; color:var(--text-muted);">1787.5</td></tr>
 <tr class="top-rank"><td><span class="rank-num">3</span><div style="display:inline-block; line-height:1.2; vertical-align:middle;"><span class="team-name">Maye the Force Be with You</span><br><span style="font-size:0.75rem; color:var(--text-muted);">Calen McGinty</span></div></td><td><span class="news-badge" style="font-size:0.65rem;">Faith Fighters</span></td><td style="text-align:center;" class="record-val">#3 &middot; 10-5</td><td style="text-align:center;">&mdash;</td><td style="text-align:center;">&mdash;</td><td style="text-align:right;" class="pf-val">&mdash;</td><td style="text-align:right; color:var(--text-muted);">1741.0</td></tr>
@@ -969,7 +970,7 @@
                             <th style="text-align:right;">Total</th>
                             <th style="text-align:right;">Season PF</th>
                         </tr></thead>
-                        <tbody>
+                        <tbody id="ro-live-body">
 <tr class="top-rank"><td><span class="rank-num">1</span><div style="display:inline-block; line-height:1.2; vertical-align:middle;"><span class="team-name">The Dart Knight</span><br><span style="font-size:0.75rem; color:var(--text-muted);">Morgan Jones</span></div></td><td><span class="news-badge" style="font-size:0.65rem;">Faith Fighters</span></td><td style="text-align:center;" class="record-val">#5 &middot; 9-6</td><td style="text-align:center;">&mdash;</td><td style="text-align:center;">&mdash;</td><td style="text-align:right;" class="pf-val">&mdash;</td><td style="text-align:right; color:var(--text-muted);">1750.0</td></tr>
 <tr class="top-rank"><td><span class="rank-num">2</span><div style="display:inline-block; line-height:1.2; vertical-align:middle;"><span class="team-name">Gavin&#x27;s Great Team</span><br><span style="font-size:0.75rem; color:var(--text-muted);">Gavin DeVore</span></div></td><td><span class="news-badge" style="font-size:0.65rem;">Faith Fighters</span></td><td style="text-align:center;" class="record-val">#6 &middot; 8-7</td><td style="text-align:center;">&mdash;</td><td style="text-align:center;">&mdash;</td><td style="text-align:right;" class="pf-val">&mdash;</td><td style="text-align:right; color:var(--text-muted);">1515.5</td></tr>
 <tr class="top-rank"><td><span class="rank-num">3</span><div style="display:inline-block; line-height:1.2; vertical-align:middle;"><span class="team-name">Drake&#x27;s Daring Team</span><br><span style="font-size:0.75rem; color:var(--text-muted);">Drake DeVore</span></div></td><td><span class="news-badge" style="font-size:0.65rem;">Faith Fighters</span></td><td style="text-align:center;" class="record-val">#7 &middot; 6-9</td><td style="text-align:center;">&mdash;</td><td style="text-align:center;">&mdash;</td><td style="text-align:right;" class="pf-val">&mdash;</td><td style="text-align:right; color:var(--text-muted);">1591.0</td></tr>
@@ -1947,7 +1948,32 @@
             '</div></div><div class="lv-detail">' + detail + '</div></div>';
     }
 
+    function standingsRows(items) {
+        return items.map(function(item, i) {
+            var e = item.entry;
+            return '<tr class="' + (i < 3 ? 'top-rank' : '') + '">' +
+                '<td><span class="rank-num">' + (i + 1) + '</span>' +
+                '<div style="display:inline-block; line-height:1.2; vertical-align:middle;">' +
+                '<span class="team-name">' + esc(e.team) + '</span><br>' +
+                '<span style="font-size:0.75rem; color:var(--text-muted);">' +
+                esc(e.owner) + '</span></div></td>' +
+                '<td><span class="news-badge" style="font-size:0.65rem;">' +
+                esc(e.division) + '</span></td>' +
+                '<td style="text-align:center;" class="record-val">#' + e.seed +
+                ' \u00b7 ' + esc(e.record) + '</td>' +
+                '<td style="text-align:center;">' + fmt(item.w16) + '</td>' +
+                '<td style="text-align:center;">' + fmt(item.w17) + '</td>' +
+                '<td style="text-align:right;" class="pf-val">' + fmt(item.total) + '</td>' +
+                '<td style="text-align:right; color:var(--text-muted);">' +
+                fmt(e.points_for) + '</td></tr>';
+        }).join('');
+    }
+
     function renderPlayoffs(data, wk) {
+        var poBody = document.getElementById('po-live-body');
+        var roBody = document.getElementById('ro-live-body');
+        if (poBody) poBody.innerHTML = standingsRows(data.playoffs);
+        if (roBody) roBody.innerHTML = standingsRows(data.runoff);
         var host = document.getElementById('live-content');
         if (!host) return;
         var h = '';
@@ -1968,6 +1994,8 @@
     function setStatus(text) {
         var el = document.getElementById('live-status');
         if (el) el.textContent = text;
+        var ps = document.getElementById('playoffs-live-status');
+        if (ps) ps.textContent = text ? 'LIVE \u00b7 ' + text : '';
     }
 
     function refresh() {
@@ -2021,17 +2049,19 @@
         started = true;
         refresh();
         timer = setInterval(function() {
-            var view = document.getElementById('view-live');
-            if (view && view.classList.contains('active-view') && !document.hidden) {
-                refresh();
-            }
+            var live = document.getElementById('view-live');
+            var po = document.getElementById('view-playoffs');
+            var showing = (live && live.classList.contains('active-view')) ||
+                (po && po.classList.contains('active-view'));
+            if (showing && !document.hidden) refresh();
         }, 60000);
     }
 
     document.addEventListener('click', function(e) {
         var btn = e.target.closest('button');
         if (btn && btn.getAttribute('onclick') &&
-            btn.getAttribute('onclick').indexOf("switchTab('live')") !== -1) {
+            (btn.getAttribute('onclick').indexOf("switchTab('live')") !== -1 ||
+             btn.getAttribute('onclick').indexOf("switchTab('playoffs')") !== -1)) {
             start();
         }
         if (e.target.id === 'live-refresh') { refresh(); return; }
